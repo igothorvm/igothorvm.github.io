@@ -28,8 +28,16 @@ section{padding:clamp(48px,6.5vw,100px) var(--lado)}
 
 /* portada */
 .hero{position:relative;overflow:hidden;height:min(56.25vw,max(100svh,560px))}
-.stage{position:absolute;inset-inline:0;top:calc((100% - 56.25vw)*.6);aspect-ratio:16/9}
+.stage{--x:0;--y:0;--s:0;position:absolute;overflow:hidden;inset-inline:0;top:calc((100% - 56.25vw)*.6);aspect-ratio:16/9}
 .stage img{width:100%;height:100%}
+.fondo,.letras{position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+.fondo{transform:translate3d(calc(var(--x)*-1.1%),calc(var(--y)*-.8% + var(--s)*1px),0) scale(1.05)}
+.letras{transform:translate3d(calc(var(--x)*.55%),calc(var(--y)*.4%),0)}
+.letras i{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(assets/brillo-pc.webp) center/100% 100% no-repeat;mask:url(assets/brillo-pc.webp) center/100% 100% no-repeat}
+.letras i::after{content:"";position:absolute;inset:0 auto 0 0;width:22%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.3) 32%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.3) 68%,rgba(255,255,255,0));transform:translateX(-150%) skewX(-14deg);animation:brillo 1.5s .7s cubic-bezier(.45,.05,.4,1) both}
+@keyframes brillo{to{transform:translateX(510%) skewX(-14deg)}}
+.vivo{background:#e8112d;color:#fff}.vivo:hover{background:#ff2f49}
+.vivo::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff}.vivo[hidden]{display:none}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,var(--fondo) 96%);pointer-events:none}
 header nav{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:center;gap:clamp(18px,3.4vw,48px);padding:14px var(--lado) 40px;background:linear-gradient(rgba(10,2,7,.92),rgba(10,2,7,.6) 55%,transparent)}
 nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
@@ -105,7 +113,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 28px}footer a:last-child{margin-lef
  .redes{grid-template-columns:repeat(2,minmax(0,1fr))}.normas{columns:2}.top{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:640px){
- .stage{aspect-ratio:900/1560}.stage::after{height:42%;background:linear-gradient(transparent,var(--fondo) 85%)}
+ .stage{aspect-ratio:900/1560}.letras i{-webkit-mask-image:url(assets/brillo-movil.webp);mask-image:url(assets/brillo-movil.webp)}.stage::after{height:42%;background:linear-gradient(transparent,var(--fondo) 85%)}
  .cta{position:absolute;inset:auto 0 0;padding:0 var(--lado) 18px}.cta p{font-size:18px;margin-bottom:16px}
  .cta div{flex-direction:column;gap:10px}
  header nav{justify-content:space-between;gap:6px;padding-block:6px 30px}header nav a{font-size:15px}
@@ -115,15 +123,18 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 28px}footer a:last-child{margin-lef
  .clips{grid-template-columns:minmax(0,1fr)}.normas{columns:1}
  .row .btn,#discord .btn,#clips .btn{width:100%}footer a:last-child{margin-left:0}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.letras i{display:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header class="hero" id="inicio">
  <nav aria-label="Secciones"><a href="#videos">Vídeos</a><a href="#clips">Clips</a><a href="#juegos">Juegos</a><a href="#discord">Discord</a><a href="#colabora">Colabora</a></nav>
  <h1 class="sr">igothorvm</h1>
- <div class="stage"><picture><source media="(max-width:640px)" srcset="assets/portada-movil.webp"><img src="assets/portada-pc.webp" width="1920" height="1080" alt="igothorvm en letras de cromo delante de una pared con carátulas de videojuegos"></picture></div>
- <div class="cta"><div><a class="btn" data-discord>Entrar al Discord</a><a class="btn dos" href="#redes">Ver redes</a></div></div>
+ <div class="stage" id="stage">
+  <picture class="fondo"><source media="(max-width:640px)" srcset="assets/fondo-movil.webp"><img src="assets/fondo-pc.webp" width="1920" height="1080" alt=""></picture>
+  <div class="letras"><picture><source media="(max-width:640px)" srcset="assets/nombre-movil.webp"><img src="assets/nombre-pc.webp" width="1920" height="1080" alt="igothorvm en letras de cromo delante de una pared con carátulas de videojuegos"></picture><i></i></div>
+ </div>
+ <div class="cta"><div><a class="btn vivo" id="vivo" href="https://www.twitch.tv/igothorvm" target="_blank" rel="noopener" hidden>En directo ahora</a><a class="btn" data-discord>Entrar al Discord</a><a class="btn dos" href="#redes">Ver redes</a></div></div>
 </header>
 <main>
 <section id="redes" aria-labelledby="r-t"><div class="in"><h2 class="sr" id="r-t">Redes</h2><ul class="redes" id="bars"></ul></div></section>
@@ -174,6 +185,8 @@ $('foot').innerHTML=REDES.map(r=>`<a href="${r.u}" ${ext}>${r.n}</a>`).join('')+
 for(const a of document.querySelectorAll('[data-discord]')){a.href=REDES.find(r=>r.id==='discord').u;a.target='_blank';a.rel='noopener';a.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON.discord}"/></svg>`)}
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.6c0-1 1-1.6 1.9-1.1l14 8.4c.8.5.8 1.7 0 2.2l-14 8.4C6 22 5 21.4 5 20.4Z"/></svg>';
 const pintar=d=>{
+ // El aviso caduca a la hora por si GitHub se retrasa y el directo ya ha acabado.
+ $('vivo').hidden=!(d.directo&&Date.now()-Date.parse(d.directo.visto)<36e5);
  // Los cinco juegos con más minutos. Si acaba de estrenar uno que no entra, ocupa el último hueco.
  const js=[...d.juegos].sort((a,b)=>b.minutos-a.minutos),top=js.slice(0,5),ult=js.filter(j=>j.visto).sort((a,b)=>b.visto.localeCompare(a.visto))[0];
  if(ult&&!top.includes(ult))top[4]=ult;
@@ -182,7 +195,12 @@ const pintar=d=>{
  $('vids').innerHTML=d.videos.slice(0,5).map(v=>`<a href="${web(v.url)}" ${ext} data-yt="${esc(v.id)}" data-alto="${v.corto?1:''}"><img src="${IMGS(v.img)}" alt="" loading="lazy"><b>${esc(v.titulo)}</b></a>`).join('');
 };
 pintar(COPIA);
-if(location.protocol==='https:'||location.protocol==='http:')fetch('datos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(pintar).catch(()=>{});
+let ultimo='';const mirar=()=>fetch('datos.json',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const d=JSON.parse(t);if(t!==ultimo||d.directo)pintar(d);ultimo=t}).catch(()=>{});
+if(location.protocol.startsWith('http')){mirar();setInterval(()=>{if(!document.hidden&&!$('cine').open)mirar()},3e5)}
+// Profundidad en la portada: con el ratón en PC, al bajar en el móvil.
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const st=$('stage');
+ if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('inicio').addEventListener('pointermove',e=>{st.style.setProperty('--x',(e.clientX/innerWidth*2-1).toFixed(3));st.style.setProperty('--y',(e.clientY/innerHeight*2-1).toFixed(3))},{passive:true});
+ else addEventListener('scroll',()=>{if(scrollY<innerHeight)st.style.setProperty('--s',(Math.max(0,scrollY)*.16).toFixed(1))},{passive:true})}
 // Reproduce dentro de la web. Con Ctrl, Cmd o el botón central se abre en su página.
 const cine=$('cine'),caja=cine.firstElementChild;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-yt],[data-clip]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||!location.protocol.startsWith('http'))return;e.preventDefault();

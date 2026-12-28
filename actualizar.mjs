@@ -71,8 +71,9 @@ async function twitch(datos, ahora = Date.now()) {
       datos.juegos.push(juego);
     }
     if (juego) { juego.minutos += minutos; juego.visto = new Date(ahora).toISOString(); }
-    datos.directo = { id: directo.id, visto: new Date(ahora).toISOString() };
-  } else datos.directo = null;
+  }
+  // La web avisa del directo mientras esto exista.
+  datos.directo = directo ? { id: directo.id, visto: new Date(ahora).toISOString() } : null;
 
   // Clips: el más visto en grande y los dos más nuevos al lado.
   const buenos = clips.filter(c => visible(c.title));
