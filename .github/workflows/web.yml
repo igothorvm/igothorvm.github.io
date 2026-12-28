@@ -1,0 +1,51 @@
+name: Actualizar y publicar la web
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,27,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: web
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Buscar novedades en YouTube y Twitch
+        continue-on-error: true
+        run: node actualizar.mjs
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+      - name: Guardar las novedades
+        id: guardar
+        run: |
+          if git diff --quiet datos.json; then exit 0; fi
+          echo "cambios=si" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar vídeos, clips y juegos" datos.json
+          git pull --rebase
+          git push
+      - name: Preparar los archivos
+        if: github.event_name != 'schedule' || steps.guardar.outputs.cambios == 'si'
+        run: mkdir _web && cp -r index.html datos.json assets _web/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.guardar.outputs.cambios == 'si'
+        with:
+          path: _web
+      - uses: actions/deploy-pages@v4
+        id: publicar
+        if: github.event_name != 'schedule' || steps.guardar.outputs.cambios == 'si'
